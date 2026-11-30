@@ -6,7 +6,7 @@ from app.database import get_db
 from app.inventario import servico
 from app.inventario.esquemas import AtivoCriar, AtivoSaida
 
-router = APIRouter(prefix="/ativos", tags=["Invent?rio"])
+router = APIRouter(prefix="/ativos", tags=["Inventário"])
 
 
 @router.post(

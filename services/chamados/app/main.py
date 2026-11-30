@@ -1,4 +1,3 @@
-﻿
 from collections import Counter
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
@@ -56,8 +55,8 @@ async def ciclo_de_vida(app: FastAPI):
 
 
 app = FastAPI(
-    title="MicrosserviÃ§o de Chamados",
-    description="Gerenciamento de chamados, SLA, comentÃ¡rios e notificaÃ§Ãµes.",
+    title="Microsserviço de Chamados",
+    description="Gerenciamento de chamados, SLA, comentários e notificações.",
     version="1.0.0",
     lifespan=ciclo_de_vida,
 )
@@ -67,13 +66,13 @@ def usuario_atual(
     credenciais: HTTPAuthorizationCredentials | None = Depends(esquema),
 ):
     if credenciais is None:
-        raise HTTPException(401, "FaÃ§a login para continuar.")
+        raise HTTPException(401, "Faça login para continuar.")
 
     authorization = f"{credenciais.scheme} {credenciais.credentials}"
     token = credenciais.credentials
 
     if not JWT_SEGREDO:
-        raise HTTPException(500, "JWT_SEGREDO nÃ£o configurado.")
+        raise HTTPException(500, "JWT_SEGREDO não configurado.")
 
     try:
         payload = jwt.decode(
@@ -89,7 +88,7 @@ def usuario_atual(
         usuario_id = int(payload["sub"])
 
     except Exception:
-        raise HTTPException(401, "Token invÃ¡lido ou expirado.")
+        raise HTTPException(401, "Token inválido ou expirado.")
 
     try:
         resposta = httpx.get(
@@ -102,20 +101,20 @@ def usuario_atual(
 
     except httpx.HTTPStatusError as erro:
         if erro.response.status_code in (401, 403, 404):
-            raise HTTPException(401, "UsuÃ¡rio nÃ£o autorizado.")
+            raise HTTPException(401, "Usuário não autorizado.")
 
-        raise HTTPException(503, "ServiÃ§o de UsuÃ¡rios indisponÃ­vel.")
+        raise HTTPException(503, "Serviço de Usuários indisponível.")
 
     except (httpx.RequestError, ValueError):
         raise HTTPException(
             503,
-            "NÃ£o foi possÃ­vel consultar o serviÃ§o de UsuÃ¡rios.",
+            "Não foi possível consultar o serviço de Usuários.",
         )
 
     perfil = dados.get("perfil") or payload.get("perfil")
 
     if not perfil:
-        raise HTTPException(401, "Perfil do usuÃ¡rio nÃ£o identificado.")
+        raise HTTPException(401, "Perfil do usuário não identificado.")
 
     return {
         "id": usuario_id,
@@ -127,7 +126,7 @@ def exigir_equipe(usuario):
     if usuario["perfil"] not in EQUIPE:
         raise HTTPException(
             403,
-            "Apenas tÃ©cnicos e administradores podem realizar esta aÃ§Ã£o.",
+            "Apenas técnicos e administradores podem realizar esta ação.",
         )
 
 
@@ -163,7 +162,7 @@ def obter_visivel(db, chamado_id, usuario):
     ):
         raise HTTPException(
             404,
-            f"Chamado {chamado_id} nÃ£o encontrado.",
+            f"Chamado {chamado_id} não encontrado.",
         )
 
     return chamado
@@ -181,23 +180,25 @@ def validar_tecnico(tecnico_id, authorization):
 
     except httpx.HTTPStatusError as erro:
         if erro.response.status_code == 404:
-            raise HTTPException(404, "TÃ©cnico nÃ£o encontrado.")
+            raise HTTPException(404, "Técnico não encontrado.")
 
         raise HTTPException(
             503,
-            "Falha ao consultar serviÃ§o de UsuÃ¡rios.",
+            "Falha ao consultar serviço de Usuários.",
         )
 
     except httpx.RequestError:
         raise HTTPException(
             503,
-            "ServiÃ§o de UsuÃ¡rios indisponÃ­vel.",
+            "Serviço de Usuários indisponível.",
         )
 
-    if dados.get("perfil") not in EQUIPE:
+    # Administradores podem atribuir chamados, mas o responsável
+    # designado precisa ter perfil de técnico (mesma regra do monólito).
+    if dados.get("perfil") != "tecnico":
         raise HTTPException(
             400,
-            "O usuÃ¡rio informado nÃ£o Ã© tÃ©cnico nem administrador.",
+            "O usuário informado não é técnico.",
         )
 
 
@@ -214,18 +215,18 @@ def validar_ativo(ativo_id, authorization):
         if erro.response.status_code == 404:
             raise HTTPException(
                 404,
-                "Ativo nÃ£o encontrado no InventÃ¡rio.",
+                "Ativo não encontrado no Inventário.",
             )
 
         raise HTTPException(
             503,
-            "Falha ao consultar serviÃ§o de InventÃ¡rio.",
+            "Falha ao consultar serviço de Inventário.",
         )
 
     except httpx.RequestError:
         raise HTTPException(
             503,
-            "ServiÃ§o de InventÃ¡rio indisponÃ­vel.",
+            "Serviço de Inventário indisponível.",
         )
 
 
@@ -382,7 +383,7 @@ def atribuir_chamado(
     if chamado.status in ("resolvido", "fechado"):
         raise HTTPException(
             400,
-            "NÃ£o Ã© possÃ­vel atribuir chamado resolvido ou fechado.",
+            "Não é possível atribuir chamado resolvido ou fechado.",
         )
 
     validar_tecnico(dados.tecnico_id, authorization)
@@ -399,7 +400,7 @@ def atribuir_chamado(
         db,
         "ChamadoAtribuido",
         dados.tecnico_id,
-        f"O chamado #{chamado.id} foi atribuÃ­do a vocÃª.",
+        f"O chamado #{chamado.id} foi atribuído a você.",
     )
 
     return buscar_chamado(db, chamado.id)
@@ -426,20 +427,20 @@ def mudar_status(
     if usuario["perfil"] not in EQUIPE and not pode_solicitante:
         raise HTTPException(
             403,
-            "VocÃª nÃ£o pode mudar o status deste chamado.",
+            "Você não pode mudar o status deste chamado.",
         )
 
     if novo_status not in TRANSICOES[chamado.status]:
         raise HTTPException(
             400,
-            f"NÃ£o Ã© possÃ­vel ir de '{chamado.status}' "
+            f"Não é possível ir de '{chamado.status}' "
             f"para '{novo_status}'.",
         )
 
     if novo_status == "em_atendimento" and chamado.tecnico_id is None:
         raise HTTPException(
             400,
-            "Atribua um tÃ©cnico antes de iniciar o atendimento.",
+            "Atribua um técnico antes de iniciar o atendimento.",
         )
 
     chamado.status = novo_status
@@ -453,7 +454,7 @@ def mudar_status(
             "ChamadoResolvido",
             chamado.solicitante_id,
             f"Seu chamado #{chamado.id} foi resolvido. "
-            "Confirme se estÃ¡ tudo certo.",
+            "Confirme se está tudo certo.",
         )
 
     return buscar_chamado(db, chamado.id)
@@ -475,7 +476,7 @@ def comentar(
     if chamado.status == "fechado":
         raise HTTPException(
             400,
-            "Chamados fechados nÃ£o recebem comentÃ¡rios.",
+            "Chamados fechados não recebem comentários.",
         )
 
     comentario = Comentario(
@@ -509,4 +510,3 @@ def minhas_notificacoes(
     )
 
     return list(db.scalars(consulta))
-

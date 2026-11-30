@@ -19,7 +19,7 @@ def criar(db: Session, dados: AtivoCriar) -> Ativo:
 
     if repositorio.buscar_por_patrimonio(db, patrimonio):
         raise AtivoDuplicado(
-            "J? existe um ativo com este patrim?nio."
+            "Já existe um ativo com este patrimônio."
         )
 
     ativo = Ativo(**dados.model_dump())
@@ -29,7 +29,7 @@ def criar(db: Session, dados: AtivoCriar) -> Ativo:
     except IntegrityError as erro:
         db.rollback()
         raise AtivoDuplicado(
-            "J? existe um ativo com este patrim?nio."
+            "Já existe um ativo com este patrimônio."
         ) from erro
 
 
@@ -38,7 +38,7 @@ def obter(db: Session, ativo_id: int) -> Ativo:
 
     if ativo is None:
         raise AtivoNaoEncontrado(
-            f"Ativo {ativo_id} n?o encontrado."
+            f"Ativo {ativo_id} não encontrado."
         )
 
     return ativo

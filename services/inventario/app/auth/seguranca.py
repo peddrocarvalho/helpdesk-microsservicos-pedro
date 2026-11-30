@@ -8,7 +8,7 @@ esquema = HTTPBearer(auto_error=False)
 
 NAO_AUTENTICADO = HTTPException(
     status_code=status.HTTP_401_UNAUTHORIZED,
-    detail="Fa?a login para continuar.",
+    detail="Faça login para continuar.",
     headers={"WWW-Authenticate": "Bearer"},
 )
 
@@ -34,7 +34,7 @@ def usuario_atual(
         perfil = dados["perfil"]
 
         if usuario_id <= 0 or perfil not in PERFIS:
-            raise ValueError("Claims inv?lidas.")
+            raise ValueError("Claims inválidas.")
 
         return {"id": usuario_id, "perfil": perfil}
 
@@ -47,7 +47,7 @@ def exigir_perfil(*perfis_permitidos: str):
         if usuario["perfil"] not in perfis_permitidos:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Voc? n?o tem permiss?o para esta a??o.",
+                detail="Você não tem permissão para esta ação.",
             )
         return usuario
 

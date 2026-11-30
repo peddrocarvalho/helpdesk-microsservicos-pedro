@@ -22,7 +22,7 @@ async def ciclo_de_vida(app: FastAPI):
 
 
 app = FastAPI(
-    title="HelpDesk TI - Microsservi?o de Invent?rio",
+    title="HelpDesk TI - Microsserviço de Inventário",
     version="1.0.0",
     lifespan=ciclo_de_vida,
     docs_url="/docs" if DOCS_ATIVA else None,
@@ -34,6 +34,6 @@ app = FastAPI(
 app.include_router(inventario_router)
 
 
-@app.get("/saude", tags=["Sa?de"])
+@app.get("/saude", tags=["Saúde"])
 def saude():
     return {"status": "ok", "servico": "inventario"}
